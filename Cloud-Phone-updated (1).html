@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cloud Phone - Điện thoại đám mây</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        body {
+            background-color: #e9edf2;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+        /* Mobile App Frame Container */
+        .app-shell {
+            width: 100%;
+            max-width: 440px;
+            height: 100dvh;
+            margin: 0 auto;
+            background-color: #f5f7fa;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.12);
+        }
+        /* Custom Scrollbar */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Smooth Slide Up Modal */
+        .slide-page {
+            position: absolute;
+            inset: 0;
+            background-color: #f5f7fa;
+            z-index: 40;
+            transform: translateX(100%);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            display: flex;
+            flex-direction: column;
+        }
+        .slide-page.active {
+            transform: translateX(0);
+        }
+        /* Toast Animation */
+        @keyframes toastIn {
+            0% { opacity: 0; transform: translate(-50%, 16px) scale(0.95); }
+            100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+        }
+        .toast-show {
+            animation: toastIn 0.22s ease-out forwards;
+        }
+        /* Floating 3D Cloud Device Animation */
+        @keyframes floatDevice {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .float-anim {
+            animation: floatDevice 3.2s ease-in-out infinite;
+        }
+        /* Package Card Selected */
+        .plan-card.selected {
+            border-color: #ff8a3d;
+            background: linear-gradient(180deg, #fff9f4 0%, #ffffff 100%);
+        }
+        .plan-card {
+            border: 1.5px solid #ebeef5;
+            background: #ffffff;
+            transition: all 0.18s ease;
+        }
+        /* Pulse live indicator */
+        @keyframes pulseGreen {
+            0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.6); }
+            70% { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+        }
+        .live-dot {
+            animation: pulseGreen 2s infinite;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-shell" id="app">
+
+    <!-- ==================== TAB 1: ĐT ĐÁM MÂY (CLOUD PHONE) ==================== -->
+    <div id="tab-cloud" class="flex-1 flex flex-col overflow-hidden bg-[#f5f7fa]">
+        <!-- Top Header -->
+        <header class="bg-white px-4 pt-3 pb-2.5 flex items-center justify-between border-b border-gray-100 shrink-0">
+            <button onclick="openAuth()" class="bg-[#1677ff] hover:bg-[#0958d9] active:scale-95 transition text-white font-semibold text-sm px-3.5 py-2 rounded-full flex items-center gap-1.5 shadow-sm shadow-blue-200">
+                <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
+                <span>Đăng ký</span>
+            </button>
+
+            <div class="flex items-center gap-3 text-gray-700">
+                <button onclick="showToast('Trung tâm trợ giúp: Coming soon')" class="p-1.5 rounded-full hover:bg-gray-100 active:scale-90 transition">
+                    <i data-lucide="help-circle" class="w-5 h-5"></i>
+                </button>
+                <button onclick="showToast('Hỗ trợ trực tuyến: Coming soon')" class="p-1.5 rounded-full hover:bg-gray-100 active:scale-90 transition">
+                    <i data-lucide="headphones" class="w-5 h-5"></i>
+                </button>
+                <button onclick="openBuyModal()" class="p-1.5 rounded-full hover:bg-gray-100 active:scale-90 transition relative">
+                    <i data-lucide="smartphone" class="w-5 h-5"></i>
+                    <span class="absolute top-1 right-1 w-2 h-2 bg-[#1677ff] rounded-full"></span>
+                </button>
+                <button onclick="showToast('Quét mã QR: Coming soon')" class="p-1.5 rounded-full hover:bg-gray-100 active:scale-90 transition">
+                    <i data-lucide="scan-line" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Filter & Layout Control Bar -->
+        <div class="bg-white px-3.5 py-2.5 flex items-center justify-between gap-1.5 border-b border-gray-100 shrink-0 relative z-20">
+            <!-- Filter 1 -->
+            <button onclick="toggleFilterDropdown('deviceFilter')" class="bg-[#f2f4f7] hover:bg-gray-200/80 text-gray-700 text-xs font-medium px-2.5 py-1.5 rounded-full flex items-center gap-1 truncate">
+                <span id="deviceFilterLabel">Tất cả thiết bị</span>
+                <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-gray-500 shrink-0"></i>
+            </button>
+
+            <!-- Filter 2: Layout View Mode -->
+            <button onclick="toggleFilterDropdown('layoutFilter')" class="bg-[#f2f4f7] hover:bg-gray-200/80 text-gray-700 text-xs font-medium px-2.5 py-1.5 rounded-full flex items-center gap-1 truncate">
+                <span id="layoutFilterLabel">Chế độ Tự động</span>
+                <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-gray-500 shrink-0"></i>
+            </button>
+
+            <!-- Filter 3 -->
+            <button onclick="showToast('Màn hình lớn: Coming soon')" class="bg-[#f2f4f7] hover:bg-gray-200/80 text-gray-700 text-xs font-medium px-2.5 py-1.5 rounded-full flex items-center gap-1 truncate">
+                <span>Màn hình l...</span>
+                <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-gray-500 shrink-0"></i>
+            </button>
+
+            <!-- Refresh Button -->
+            <button onclick="refreshDevices()" class="w-7 h-7 rounded-full bg-[#f2f4f7] hover:bg-gray-200 flex items-center justify-center text-gray-600 shrink-0 active:rotate-180 transition duration-300">
+                <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+            </button>
+
+            <!-- Dropdown: Device Type -->
+            <div id="deviceFilter" class="hidden absolute top-11 left-3.5 bg-white rounded-2xl shadow-xl border border-gray-100 py-1.5 w-44 z-30">
+                <button onclick="selectDeviceFilter('Tất cả thiết bị', 'ALL')" class="w-full text-left px-4 py-2 text-xs font-medium text-[#1677ff] bg-blue-50/60 flex items-center justify-between">
+                    <span>Tất cả thiết bị</span>
+                    <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                </button>
+                <button onclick="selectDeviceFilter('Gói VIP', 'VIP')" class="w-full text-left px-4 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50">Gói VIP</button>
+                <button onclick="selectDeviceFilter('Gói KVIP', 'KVIP')" class="w-full text-left px-4 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50">Gói KVIP</button>
+                <button onclick="selectDeviceFilter('Gói SVIP', 'SVIP')" class="w-full text-left px-4 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50">Gói SVIP</button>
+            </div>
+
+            <!-- Dropdown: Layout Mode (like in video) -->
+            <div id="layoutFilter" class="hidden absolute top-11 left-28 bg-white rounded-2xl shadow-xl border border-gray-100 py-1.5 w-44 z-30">
+                <button onclick="setLayoutMode('auto', 'Chế độ Tự động')" class="w-full text-left px-4 py-2.5 text-xs font-medium text-gray-700 hover:bg-blue-50 flex items-center justify-between">
+                    <span>Chế độ Tự động</span>
+                </button>
+                <button onclick="setLayoutMode('grid1', '1 cột')" class="w-full text-left px-4 py-2.5 text-xs font-medium text-gray-700 hover:bg-blue-50">1 cột</button>
+                <button onclick="setLayoutMode('grid2', '2 cột')" class="w-full text-left px-4 py-2.5 text-xs font-medium text-gray-700 hover:bg-blue-50">2 cột</button>
+                <button onclick="setLayoutMode('grid3', '3 cột')" class="w-full text-left px-4 py-2.5 text-xs font-medium text-gray-700 hover:bg-blue-50">3 cột</button>
+                <button onclick="setLayoutMode('list', 'Dạng danh sách')" class="w-full text-left px-4 py-2.5 text-xs font-medium text-gray-700 hover:bg-blue-50">Dạng danh sách</button>
+            </div>
+        </div>
+
+        <!-- Main Cloud Device Area -->
+        <div class="flex-1 overflow-y-auto no-scrollbar p-3.5 relative flex flex-col">
+            <!-- EMPTY STATE (Default before buying) -->
+            <div id="emptyCloudState" class="flex-1 bg-white rounded-3xl border border-gray-100 shadow-sm flex flex-col items-center justify-center px-6 text-center my-1">
+                <!-- 3D Stylized Cloud Phone Box Illustration -->
+                <div class="relative w-32 h-32 mb-4 flex items-center justify-center float-anim">
+                    <div class="absolute inset-2 bg-gradient-to-tr from-blue-100 via-indigo-50 to-sky-100 rounded-full blur-md opacity-80"></div>
+                    <svg viewBox="0 0 140 140" class="w-32 h-32 relative z-10 drop-shadow-md">
+                        <!-- Base Pedestal -->
+                        <ellipse cx="70" cy="112" rx="44" ry="12" fill="#dceafe"/>
+                        <path d="M34 92 L70 108 L106 92 L106 102 L70 118 L34 102 Z" fill="#93c5fd"/>
+                        <path d="M34 92 L70 76 L106 92 L70 108 Z" fill="#bfdbfe"/>
+                        <!-- Translucent Box -->
+                        <rect x="44" y="42" width="52" height="54" rx="12" fill="url(#boxGrad)" stroke="#60a5fa" stroke-width="2"/>
+                        <!-- Plus Circle -->
+                        <circle cx="70" cy="68" r="16" fill="#1677ff"/>
+                        <path d="M70 60 V76 M62 68 H78" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+                        <defs>
+                            <linearGradient id="boxGrad" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#eff6ff" stop-opacity="0.95"/>
+                                <stop offset="100%" stop-color="#dbeafe" stop-opacity="0.85"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+
+                <h2 class="text-base font-bold text-gray-800 mb-1.5">Chưa có điện thoại đám mây</h2>
+                <p class="text-xs text-gray-400 leading-relaxed max-w-[240px] mb-6">
+                    Mua điện thoại đám mây để có trải nghiệm chất lượng cao hơn
+                </p>
+
+                <button onclick="openBuyModal()" class="bg-[#1677ff] hover:bg-[#0958d9] active:scale-95 transition text-white font-semibold text-sm px-7 py-3 rounded-full shadow-md shadow-blue-200">
+                    Mua điện thoại đám mây
+                </button>
+            </div>
+
+            <!-- ACTIVE DEVICES CONTAINER (Shown after purchasing) -->
+            <div id="deviceListContainer" class="hidden grid grid-cols-1 gap-3.5 pb-16">
+                <!-- Devices injected via JS -->
+            </div>
+
+            <!-- Floating Orange Promo Pill -->
+            <div class="sticky bottom-2 mt-auto pt-2 flex justify-center z-10 pointer-events-none">
+                <button onclick="showToast('Nhận thời gian miễn phí: Coming soon')" class="pointer-events-auto bg-gradient-to-r from-[#ff7a18] to-[#ff9a3c] text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg shadow-orange-200/80 flex items-center gap-2 active:scale-95 transition">
+                    <span class="bg-white/20 p-1 rounded-full">🎁</span>
+                    <span>Nhận thời gian miễn phí</span>
+                    <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TAB 2: PHẦN THƯỞNG (REWARDS) ==================== -->
+    <div id="tab-rewards" class="hidden flex-1 flex-col overflow-y-auto no-scrollbar bg-[#f5f7fa]">
+        <!-- Top Blue Diamond Banner -->
+        <div class="bg-gradient-to-b from-[#d8e9ff] via-[#ebf3ff] to-[#f5f7fa] px-4 pt-5 pb-3">
+            <div class="flex items-center justify-between mb-3">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span id="diamondBalance" class="text-2xl font-extrabold text-[#1677ff] tracking-tight">105</span>
+                        <span class="text-xs font-semibold bg-blue-100 text-[#1677ff] px-2 py-0.5 rounded-full">≈ 0.7h VIP</span>
+                    </div>
+                    <button onclick="openRedeem()" class="mt-2 bg-white text-[#1677ff] font-semibold text-xs px-4 py-1.5 rounded-full shadow-sm flex items-center gap-1 active:scale-95 transition">
+                        <span>Đổi</span>
+                        <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+                <!-- Diamond Gem Graphic -->
+                <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-[#3b82f6] to-[#1d4ed8] flex items-center justify-center shadow-lg shadow-blue-200 rotate-6">
+                    <i data-lucide="gem" class="w-11 h-11 text-white stroke-[1.75]"></i>
+                </div>
+            </div>
+
+            <!-- Check-in Card -->
+            <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-gray-100">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-bold text-gray-800">Điểm danh nhận kim cương</span>
+                    <button onclick="showToast('Coming soon')" class="text-[11px] font-medium text-[#1677ff] bg-blue-50 px-2.5 py-1 rounded-full active:scale-95">
+                        Điểm danh bù (4)
+                    </button>
+                </div>
+                <div class="grid grid-cols-7 gap-1.5 text-center mb-3">
+                    <div class="bg-blue-50 border border-blue-200 rounded-xl py-1.5">
+                        <div class="text-[10px] text-[#1677ff] font-bold">+15</div>
+                        <div class="my-1 flex justify-center"><i data-lucide="gem" class="w-3.5 h-3.5 text-[#1677ff]"></i></div>
+                        <div class="text-[9px] text-gray-500">Hôm nay</div>
+                    </div>
+                    <div class="bg-gray-50 rounded-xl py-1.5">
+                        <div class="text-[10px] text-gray-600 font-semibold">+15</div>
+                        <div class="my-1 flex justify-center"><i data-lucide="gem" class="w-3.5 h-3.5 text-blue-400"></i></div>
+                        <div class="text-[9px] text-gray-400">T3</div>
+                    </div>
+                    <div class="bg-gray-50 rounded-xl py-1.5">
+                        <div class="text-[10px] text-gray-600 font-semibold">+20</div>
+                        <div class="my-1 flex justify-center"><i data-lucide="gem" class="w-3.5 h-3.5 text-blue-400"></i></div>
+                        <div class="text-[9px] text-gray-400">T4</div>
+                    </div>
+                    <div class="bg-gray-50 rounded-xl py-1.5">
+                        <div class="text-[10px] text-gray-600 font-semibold">+15</div>
+                        <div class="my-1 flex justify-center"><i data-lucide="gem" class="w-3.5 h-3.5 text-blue-400"></i></div>
+                        <div class="text-[9px] text-gray-400">T5</div>
+                    </div>
+                    <div class="bg-gray-50 rounded-xl py-1.5">
+                        <div class="text-[10px] text-gray-600 font-semibold">+25</div>
+                        <div class="my-1 flex justify-center"><i data-lucide="gem" class="w-3.5 h-3.5 text-blue-400"></i></div>
+                        <div class="text-[9px] text-gray-400">T6</div>
+                    </div>
+                    <div class="bg-gray-50 rounded-xl py-1.5">
+                        <div class="text-[10px] text-gray-600 font-semibold">+15</div>
+                        <div class="my-1 flex justify-center"><i data-lucide="gem" class="w-3.5 h-3.5 text-blue-400"></i></div>
+                        <div class="text-[9px] text-gray-400">T7</div>
+                    </div>
+                    <div class="bg-amber-50 rounded-xl py-1.5">
+                        <div class="text-[10px] text-amber-600 font-bold">+50</div>
+                        <div class="my-1 flex justify-center"><i data-lucide="gift" class="w-3.5 h-3.5 text-amber-500"></i></div>
+                        <div class="text-[9px] text-gray-400">CN</div>
+                    </div>
+                </div>
+                <button id="checkinBtn" onclick="dailyCheckin()" class="w-full py-2 rounded-full bg-[#1677ff] text-white text-xs font-semibold active:scale-98 transition">
+                    Điểm danh hôm nay
+                </button>
+            </div>
+        </div>
+
+        <!-- Tasks Section -->
+        <div class="px-4 pb-6 space-y-3">
+            <!-- Watch Ads -->
+            <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-gray-100">
+                <h3 class="text-sm font-bold text-gray-800 mb-2.5">Xem Quảng cáo</h3>
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-blue-50 text-[#1677ff] flex items-center justify-center">
+                            <i data-lucide="play-circle" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs font-semibold text-gray-800">Xem video <span class="text-[#1677ff]">0/10</span></div>
+                            <div class="text-[11px] text-gray-400">Xem hết video quảng cáo để nhận thưởng</div>
+                            <div class="text-[11px] font-bold text-[#1677ff] mt-0.5">💎 +15</div>
+                        </div>
+                    </div>
+                    <button onclick="showToast('Coming soon')" class="bg-[#1677ff] text-white text-xs font-semibold px-4 py-1.5 rounded-full active:scale-95 transition">
+                        đi
+                    </button>
+                </div>
+            </div>
+
+            <!-- Beginner Tasks -->
+            <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-gray-100 space-y-3.5">
+                <div>
+                    <h3 class="text-sm font-bold text-gray-800">Nhiệm vụ dành cho người mới bắt đầu</h3>
+                    <p class="text-[11px] text-gray-400">Hoàn thành nhiệm vụ tân thủ trong 14 ngày để nhận 1.5 lần phần thưởng</p>
+                </div>
+
+                <div class="flex items-center justify-between pt-1 border-t border-gray-50">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+                            <i data-lucide="smartphone" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs font-semibold text-gray-800">Mua điện thoại đám mây</div>
+                            <div class="text-[11px] text-[#1677ff] font-semibold">💎 +300 × 1.5</div>
+                        </div>
+                    </div>
+                    <button onclick="showToast('Coming soon')" class="bg-[#1677ff] text-white text-xs font-semibold px-4 py-1.5 rounded-full active:scale-95 transition">
+                        đi
+                    </button>
+                </div>
+
+                <div class="flex items-center justify-between pt-2.5 border-t border-gray-50">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                            <i data-lucide="clock" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs font-semibold text-gray-800">Sử dụng điện thoại đám mây</div>
+                            <div class="text-[11px] text-[#1677ff] font-semibold">💎 +80 × 1.5</div>
+                        </div>
+                    </div>
+                    <button onclick="showToast('Coming soon')" class="bg-[#1677ff] text-white text-xs font-semibold px-4 py-1.5 rounded-full active:scale-95 transition">
+                        đi
+                    </button>
+                </div>
+
+                <div class="flex items-center justify-between pt-2.5 border-t border-gray-50">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs font-semibold text-gray-800">Tải ứng dụng</div>
+                            <div class="text-[11px] text-[#1677ff] font-semibold">💎 +40 × 1.5</div>
+                        </div>
+                    </div>
+                    <button onclick="showToast('Coming soon')" class="bg-[#1677ff] text-white text-xs font-semibold px-4 py-1.5 rounded-full active:scale-95 transition">
+                        đi
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TAB 3: TIN TỨC (NEWS) ==================== -->
+    <div id="tab-news" class="hidden flex-1 flex-col overflow-y-auto no-scrollbar bg-[#f5f7fa]">
+        <!-- Top Banner like in video -->
+        <div class="bg-gradient-to-r from-[#1677ff] via-[#2563eb] to-[#38bdf8] p-4 text-white shrink-0">
+            <div class="flex items-center justify-between mb-2">
+                <span class="bg-black/30 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider">CLOUD GAMING HUB</span>
+                <span class="text-xs opacity-90">Redfinger News</span>
+            </div>
+            <h2 class="text-lg font-extrabold leading-snug">LEARN TO BUILD: A BEGINNER'S GUIDE!</h2>
+            <p class="text-xs text-blue-100 mt-0.5">Cập nhật tin tức & hướng dẫn chơi game 24/7 trên Cloud Phone</p>
+        </div>
+
+        <!-- Category Tabs -->
+        <div class="bg-white px-4 py-2.5 flex items-center justify-between border-b border-gray-100 text-xs font-semibold text-gray-500 shrink-0">
+            <span class="text-[#1677ff] border-b-2 border-[#1677ff] pb-1">Giáo Trình</span>
+            <span onclick="showToast('coming soon aybrrr chill bro🤡')" class="pb-1 cursor-pointer">Thông Tin</span>
+            <span onclick="showToast('coming soon aybrrr chill bro🤡')" class="pb-1 cursor-pointer">FAQ</span>
+            <span onclick="showToast('coming soon aybrrr chill bro🤡')" class="bg-blue-50 text-[#1677ff] px-2.5 py-1 rounded-full cursor-pointer">Cộng đồng</span>
+        </div>
+
+        <!-- Custom Requested Meme News Screen -->
+        <div class="flex-1 flex flex-col items-center justify-center p-6 text-center">
+            <div class="bg-white rounded-3xl p-7 shadow-sm border border-gray-100 max-w-xs w-full">
+                <div class="text-5xl mb-4 animate-bounce">🤡</div>
+                <h3 class="text-lg font-extrabold text-gray-800 tracking-tight leading-snug">
+                    coming soon aybrrr chill bro🤡
+                </h3>
+                <p class="text-xs text-gray-400 mt-2">
+                    Tin tức đang được cập nhật, cứ chill đi bro!
+                </p>
+                <button onclick="showToast('coming soon aybrrr chill bro🤡')" class="mt-5 bg-[#1677ff] text-white text-xs font-semibold px-5 py-2.5 rounded-full shadow-sm active:scale-95 transition">
+                    Làm mới tin tức
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TAB 4: TÀI KHOẢN (ACCOUNT - ID: 23216544) ==================== -->
+    <div id="tab-account" class="hidden flex-1 flex-col overflow-y-auto no-scrollbar bg-[#f5f7fa]">
+        <!-- Top User Profile Header -->
+        <div class="bg-gradient-to-b from-[#e6f0ff] to-[#f5f7fa] px-4 pt-5 pb-3">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-13 h-13 w-12 h-12 rounded-full bg-gradient-to-tr from-[#6366f1] to-[#8b5cf6] text-white font-bold text-xl flex items-center justify-center shadow-md">
+                        V
+                    </div>
+                    <div>
+                        <h2 class="text-base font-bold text-gray-900">Vanphoneug Nguyen</h2>
+                        <div class="flex items-center gap-1.5 text-xs text-gray-500 mt-0.5">
+                            <span>ID: 23216544</span>
+                            <button onclick="copyUserId()" class="text-gray-400 hover:text-[#1677ff] active:scale-90">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2.5 text-gray-700">
+                    <button onclick="showToast('Tin nhắn: Coming soon')" class="p-2 bg-white/80 rounded-full shadow-xs">
+                        <i data-lucide="message-square-more" class="w-5 h-5"></i>
+                    </button>
+                    <button onclick="showToast('Cài đặt: Coming soon')" class="p-2 bg-white/80 rounded-full shadow-xs">
+                        <i data-lucide="settings" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2 Big Quick Action Cards: Mua & Đơn hàng -->
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="openBuyModal()" class="bg-white rounded-2xl p-3.5 shadow-sm border border-gray-100 flex flex-col items-center justify-center gap-1.5 active:scale-95 transition">
+                    <div class="w-10 h-10 rounded-full bg-blue-50 text-[#1677ff] flex items-center justify-center">
+                        <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                    </div>
+                    <span class="text-xs font-bold text-gray-800">Mua</span>
+                </button>
+                <button onclick="openOrdersModal()" class="bg-white rounded-2xl p-3.5 shadow-sm border border-gray-100 flex flex-col items-center justify-center gap-1.5 active:scale-95 transition relative">
+                    <div class="w-10 h-10 rounded-full bg-sky-50 text-sky-600 flex items-center justify-center">
+                        <i data-lucide="receipt-text" class="w-5 h-5"></i>
+                    </div>
+                    <span class="text-xs font-bold text-gray-800">Đơn hàng</span>
+                    <span id="orderBadge" class="hidden absolute top-2.5 right-3 bg-[#1677ff] text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full">0</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="px-4 pb-6 space-y-3">
+            <!-- Wallet Balance Card -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold text-gray-600">Số dư Ví</span>
+                    <button onclick="showToast('Lịch sử giao dịch: Coming soon')" class="text-[11px] text-gray-400 flex items-center gap-0.5">
+                        <span>Lịch sử Giao dịch</span>
+                        <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                    </button>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-2xl font-extrabold text-gray-900">$0.0</span>
+                    <button onclick="showToast('Nạp tiền: Coming soon')" class="bg-[#1677ff] hover:bg-[#0958d9] text-white text-xs font-semibold px-4 py-1.5 rounded-full active:scale-95 transition">
+                        Nạp tiền
+                    </button>
+                </div>
+            </div>
+
+            <!-- Invite & Earn Card -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-bold text-gray-800">Mời kiếm tiền</span>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i>
+                </div>
+                <div class="grid grid-cols-2 divide-x divide-gray-100">
+                    <div class="pr-3">
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-base font-extrabold text-gray-900">💎 105</span>
+                            <span class="text-[11px] text-gray-400">≈0.7h</span>
+                        </div>
+                        <div class="text-[11px] text-gray-400 mt-0.5">Đá quý</div>
+                    </div>
+                    <div class="pl-4">
+                        <div class="text-base font-extrabold text-gray-900">$0</div>
+                        <div class="text-[11px] text-gray-400 mt-0.5">Hoa hồng</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Common Tools Grid (6 items as in video) -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+                <h3 class="text-xs font-bold text-gray-800 mb-3.5">Công cụ thường dùng</h3>
+                <div class="grid grid-cols-3 gap-y-5 gap-x-2 text-center">
+                    <button onclick="showToast('Coming soon')" class="flex flex-col items-center gap-1.5 active:scale-95 transition">
+                        <div class="w-9 h-9 rounded-xl bg-gray-50 text-gray-700 flex items-center justify-center">
+                            <i data-lucide="shield-check" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-[11px] font-medium text-gray-700 leading-tight">Quản lý cấp quyền</span>
+                    </button>
+
+                    <button onclick="showToast('Coming soon')" class="flex flex-col items-center gap-1.5 active:scale-95 transition">
+                        <div class="w-9 h-9 rounded-xl bg-gray-50 text-gray-700 flex items-center justify-center">
+                            <i data-lucide="credit-card" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-[11px] font-medium text-gray-700 leading-tight">Quản lý đăng ký</span>
+                    </button>
+
+                    <button onclick="showToast('Coming soon')" class="flex flex-col items-center gap-1.5 active:scale-95 transition">
+                        <div class="w-9 h-9 rounded-xl bg-gray-50 text-gray-700 flex items-center justify-center">
+                            <i data-lucide="ticket" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-[11px] font-medium text-gray-700 leading-tight">Mã quà tặng trả trước</span>
+                    </button>
+
+                    <button onclick="showToast('Coming soon')" class="flex flex-col items-center gap-1.5 active:scale-95 transition">
+                        <div class="w-9 h-9 rounded-xl bg-gray-50 text-gray-700 flex items-center justify-center">
+                            <i data-lucide="headset" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-[11px] font-medium text-gray-700 leading-tight">Liên hệ chúng tôi</span>
+                    </button>
+
+                    <!-- NETWORK PING TEST -> checkping.io -->
+                    <button onclick="openPingModal()" class="flex flex-col items-center gap-1.5 active:scale-95 transition">
+                        <div class="w-9 h-9 rounded-xl bg-blue-50 text-[#1677ff] flex items-center justify-center">
+                            <i data-lucide="wifi" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-[11px] font-semibold text-[#1677ff] leading-tight">Kiểm tra mạng</span>
+                    </button>
+
+                    <button onclick="showToast('Coming soon')" class="flex flex-col items-center gap-1.5 active:scale-95 transition">
+                        <div class="w-9 h-9 rounded-xl bg-gray-50 text-gray-700 flex items-center justify-center">
+                            <i data-lucide="sparkles" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-[11px] font-medium text-gray-700 leading-tight">Giới thiệu tính năng</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== BOTTOM NAVIGATION BAR ==================== -->
+    <nav class="bg-white border-t border-gray-100 px-2 py-1.5 grid grid-cols-4 shrink-0 z-30">
+        <button onclick="switchTab('cloud')" id="nav-cloud" class="flex flex-col items-center justify-center py-1 text-[#1677ff] transition">
+            <i data-lucide="smartphone" class="w-5 h-5 mb-0.5"></i>
+            <span class="text-[10px] font-semibold">ĐT đám mây</span>
+        </button>
+
+        <button onclick="switchTab('rewards')" id="nav-rewards" class="flex flex-col items-center justify-center py-1 text-gray-400 hover:text-gray-600 transition">
+            <i data-lucide="gift" class="w-5 h-5 mb-0.5"></i>
+            <span class="text-[10px] font-medium">Phần thưởng</span>
+        </button>
+
+        <button onclick="switchTab('news')" id="nav-news" class="flex flex-col items-center justify-center py-1 text-gray-400 hover:text-gray-600 transition">
+            <i data-lucide="compass" class="w-5 h-5 mb-0.5"></i>
+            <span class="text-[10px] font-medium">Tin tức</span>
+        </button>
+
+        <button onclick="switchTab('account')" id="nav-account" class="flex flex-col items-center justify-center py-1 text-gray-400 hover:text-gray-600 transition">
+            <div class="w-5 h-5 mb-0.5 rounded-full bg-gray-200 text-gray-600 flex items-center justify-center text-[10px] font-bold" id="nav-avatar">
+                II
+            </div>
+            <span class="text-[10px] font-medium">23216544</span>
+        </button>
+    </nav>
+
+    <!-- ==================== SLIDE PAGE: MUA ĐIỆN THOẠI ĐÁM MÂY ==================== -->
+    <div id="buyModal" class="slide-page">
+        <!-- Header -->
+        <div class="bg-white px-4 py-3 flex items-center justify-between border-b border-gray-100 shrink-0 relative">
+            <button onclick="closeBuyModal()" class="p-1.5 -ml-1.5 text-gray-700 hover:bg-gray-100 rounded-full active:scale-90">
+                <i data-lucide="arrow-left" class="w-5 h-5"></i>
+            </button>
+            <h1 class="text-base font-bold text-gray-900">Điện thoại đám mây</h1>
+            <div class="flex items-center gap-2 text-gray-700">
+                <button onclick="toggleSupportTooltip()" class="p-1.5 hover:bg-gray-100 rounded-full relative">
+                    <i data-lucide="headphones" class="w-5 h-5"></i>
+                </button>
+                <button onclick="showToast('Đã cập nhật bảng giá mới nhất')" class="p-1.5 hover:bg-gray-100 rounded-full">
+                    <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Support Tooltip like in video -->
+            <div id="supportTooltip" class="hidden absolute top-12 right-4 bg-[#1677ff] text-white text-xs px-3.5 py-2 rounded-xl shadow-lg max-w-[230px] z-50">
+                Nếu bạn gặp bất kỳ vấn đề nào, vui lòng liên hệ với tôi
+            </div>
+        </div>
+
+        <!-- Scrollable Purchase Content -->
+        <div class="flex-1 overflow-y-auto no-scrollbar p-3.5 space-y-4 pb-24">
+            <!-- Game Recommendation Bar -->
+            <div onclick="showToast('Đã tối ưu cấu hình cho Game')" class="bg-[#eef5ff] border border-blue-100 rounded-xl px-3.5 py-2.5 flex items-center justify-between cursor-pointer">
+                <div class="flex items-center gap-2 text-xs font-semibold text-[#1677ff]">
+                    <span>🎮</span>
+                    <span>Gói đề xuất cho game</span>
+                </div>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-[#1677ff]"></i>
+            </div>
+
+            <!-- 4 Tier Tabs: VIP / KVIP / SVIP / XVIP -->
+            <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-gray-100">
+                <div class="grid grid-cols-4 gap-1.5 bg-[#f2f4f7] p-1 rounded-xl mb-4">
+                    <button onclick="selectTier('VIP')" id="tier-VIP" class="tier-btn py-2 rounded-lg text-xs font-extrabold bg-white text-[#1677ff] shadow-xs transition">VIP</button>
+                    <button onclick="selectTier('KVIP')" id="tier-KVIP" class="tier-btn py-2 rounded-lg text-xs font-bold text-gray-500 transition">KVIP</button>
+                    <button onclick="selectTier('SVIP')" id="tier-SVIP" class="tier-btn py-2 rounded-lg text-xs font-bold text-gray-500 transition">SVIP</button>
+                    <button onclick="selectTier('XVIP')" id="tier-XVIP" class="tier-btn py-2 rounded-lg text-xs font-bold text-gray-500 transition">XVIP</button>
+                </div>
+
+                <!-- Dynamic Hardware Specs Row -->
+                <div id="specsRow" class="grid grid-cols-5 gap-1 text-center py-2 border-b border-gray-100 mb-4">
+                    <!-- Injected by JS -->
+                </div>
+
+                <!-- Android OS Version Selector -->
+                <div class="mb-4">
+                    <div class="text-xs font-bold text-gray-800 mb-2">Vui lòng chọn phiên bản hệ thống</div>
+                    <div id="osOptions" class="grid grid-cols-4 gap-2">
+                        <!-- Injected by JS -->
+                    </div>
+                </div>
+
+                <!-- Server Location Selector with Green Ping Badges -->
+                <div>
+                    <div class="text-xs font-bold text-gray-800 mb-2.5">Vui lòng chọn máy chủ</div>
+                    <div id="serverOptions" class="grid grid-cols-4 gap-2">
+                        <!-- Injected by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Duration & Price Packages -->
+            <div>
+                <div class="text-xs font-bold text-gray-800 mb-2.5 px-1">Vui lòng chọn gói phù hợp</div>
+                <div id="durationOptions" class="space-y-2.5">
+                    <!-- Injected by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Sticky Checkout Bar -->
+        <div class="bg-white border-t border-gray-100 px-4 py-3 flex items-center justify-between shrink-0 z-20">
+            <div>
+                <div class="text-[11px] text-gray-400">Tổng thanh toán</div>
+                <div id="checkoutPrice" class="text-xl font-extrabold text-[#ff6a00]">₫30000</div>
+            </div>
+            <button onclick="confirmPurchase()" class="bg-[#1677ff] hover:bg-[#0958d9] active:scale-95 transition text-white font-bold text-sm px-8 py-3 rounded-full shadow-md shadow-blue-200">
+                Bước tiếp theo
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== SLIDE PAGE: KIỂM TRA MẠNG (checkping.io) ==================== -->
+    <div id="pingModal" class="slide-page bg-white">
+        <div class="bg-white px-4 py-3 flex items-center justify-between border-b border-gray-100 shrink-0">
+            <button onclick="closePingModal()" class="p-1.5 -ml-1.5 text-gray-700 hover:bg-gray-100 rounded-full active:scale-90">
+                <i data-lucide="arrow-left" class="w-5 h-5"></i>
+            </button>
+            <h1 class="text-base font-bold text-gray-900">Kiểm tra mạng</h1>
+            <a href="https://checkping.io" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-[#1677ff] bg-blue-50 px-2.5 py-1 rounded-full flex items-center gap-1">
+                <span>checkping.io</span>
+                <i data-lucide="external-link" class="w-3 h-3"></i>
+            </a>
+        </div>
+
+        <div class="flex-1 overflow-y-auto no-scrollbar p-4 flex flex-col">
+            <p class="text-xs text-gray-500 leading-relaxed mb-4">
+                Chức năng này có thể kiểm tra kết nối giữa bạn và server <strong>checkping.io</strong> có mượt mà hay không, đồng thời kiểm tra tốc độ của server kết nối tương ứng.
+            </p>
+
+            <!-- Network Info Table like video -->
+            <div class="bg-gray-50 rounded-2xl p-3.5 space-y-2 text-xs mb-4 border border-gray-100">
+                <div class="flex justify-between">
+                    <span class="text-gray-500">User ID:</span>
+                    <span class="font-semibold text-gray-800">23216544</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-500">Máy chủ kiểm tra:</span>
+                    <span class="font-bold text-[#1677ff]">checkping.io</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-500">Thông tin nhà điều hành mạng:</span>
+                    <span class="font-semibold text-gray-800">Viettel</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-500">Loại mạng:</span>
+                    <span class="font-semibold text-gray-800">WIFI</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-500">Địa chỉ IP:</span>
+                    <span class="font-semibold text-gray-800">192.168.0.104</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-500">Thời gian:</span>
+                    <span id="pingTimestamp" class="font-mono text-[11px] text-gray-600">--</span>
+                </div>
+            </div>
+
+            <!-- Live Ping Logs -->
+            <div id="pingLogs" class="space-y-2.5 text-xs flex-1">
+                <div class="text-gray-400 italic text-center py-6">Nhấn "Kiểm tra ngay" để đo Ping tới checkping.io</div>
+            </div>
+
+            <!-- Live Embed Preview Option for checkping.io -->
+            <div id="checkpingFrameWrap" class="hidden mt-3 rounded-2xl overflow-hidden border border-gray-200 h-56 relative">
+                <iframe src="https://checkping.io" class="w-full h-full border-0" title="checkping.io"></iframe>
+            </div>
+
+            <!-- Bottom Actions -->
+            <div class="pt-4 mt-auto space-y-2">
+                <button id="startPingBtn" onclick="runPingTest()" class="w-full bg-[#1677ff] hover:bg-[#0958d9] text-white font-bold text-sm py-3 rounded-full shadow-md shadow-blue-200 active:scale-95 transition">
+                    Kiểm tra ngay (checkping.io)
+                </button>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="toggleCheckpingIframe()" class="bg-blue-50 text-[#1677ff] font-semibold text-xs py-2.5 rounded-full active:scale-95 transition">
+                        Mở khung checkping.io
+                    </button>
+                    <a href="https://checkping.io" target="_blank" rel="noopener noreferrer" class="bg-gray-100 text-gray-700 font-semibold text-xs py-2.5 rounded-full text-center active:scale-95 transition flex items-center justify-center gap-1">
+                        <span>Mở tab mới</span>
+                        <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: XÁC NHẬN THANH TOÁN NHANH ==================== -->
+    <div id="confirmPurchaseSheet" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end justify-center">
+        <div class="bg-white w-full max-w-[440px] rounded-t-3xl p-5 animate-slide-up">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-base font-bold text-gray-900">Xác nhận kích hoạt Cloud Phone</h3>
+                <button onclick="closeConfirmSheet()" class="p-1 text-gray-400 hover:text-gray-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="bg-blue-50/70 rounded-2xl p-3.5 mb-4 space-y-1.5 text-xs">
+                <div class="flex justify-between">
+                    <span class="text-gray-500">Gói cấu hình:</span>
+                    <span id="summaryTier" class="font-bold text-[#1677ff]">VIP - Android 12</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-500">Máy chủ:</span>
+                    <span id="summaryServer" class="font-semibold text-gray-800">Hồng Kông (90 ms)</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-500">Thời hạn:</span>
+                    <span id="summaryDuration" class="font-semibold text-gray-800">7 ngày</span>
+                </div>
+                <div class="flex justify-between pt-1.5 border-t border-blue-100">
+                    <span class="text-gray-600 font-semibold">Thanh toán:</span>
+                    <span id="summaryPrice" class="font-extrabold text-[#ff6a00] text-sm">₫30000</span>
+                </div>
+            </div>
+            <button onclick="completeCloudPurchase()" class="w-full bg-[#1677ff] hover:bg-[#0958d9] text-white font-bold text-sm py-3.5 rounded-full shadow-lg shadow-blue-200 active:scale-95 transition">
+                Xác nhận mua & Khởi tạo máy ngay
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: ĐƠN HÀNG ĐÃ MUA ==================== -->
+    <div id="ordersModal" class="slide-page">
+        <div class="bg-white px-4 py-3 flex items-center justify-between border-b border-gray-100 shrink-0">
+            <button onclick="closeOrdersModal()" class="p-1.5 -ml-1.5 text-gray-700 hover:bg-gray-100 rounded-full">
+                <i data-lucide="arrow-left" class="w-5 h-5"></i>
+            </button>
+            <h1 class="text-base font-bold text-gray-900">Đơn hàng của tôi</h1>
+            <div class="w-6"></div>
+        </div>
+        <div id="ordersList" class="flex-1 overflow-y-auto p-4 space-y-3">
+            <!-- Injected by JS -->
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toastBox" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-[100] bg-gray-900/90 backdrop-blur-md text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-xl whitespace-nowrap">
+        Coming soon
+    </div>
+
+</div>
+
+
+<div id="featureModal" class="hidden fixed inset-0 z-[100] bg-black/40 flex items-end justify-center" onclick="if(event.target===this)closeFeatureModal()">
+ <div class="bg-white w-full max-w-[440px] rounded-t-3xl p-5 space-y-3 max-h-[88dvh] overflow-y-auto">
+  <div class="flex justify-between items-center"><h2 id="featureTitle" class="font-extrabold text-lg">Đổi code</h2><button onclick="closeFeatureModal()" class="text-gray-500 text-xl">×</button></div>
+  <div id="featureBody"></div>
+ </div>
+</div>
+
+<script>
+    // ==================== DỮ LIỆU CẤU HÌNH CLOUD PHONE ====================
+    // Đường link hình ảnh xem trước máy từ Google Drive của bạn
+    const DEVICE_PREVIEW_IMG = "https://lh3.googleusercontent.com/d/1BvIMvtPz_ZT2d3F8bgDt1gU2HD4puYqr";
+    const DEVICE_PREVIEW_DRIVE_EMBED = "https://drive.google.com/file/d/1BvIMvtPz_ZT2d3F8bgDt1gU2HD4puYqr/preview";
+
+    // Đường link truy cập máy tương ứng từng gói
+    const TIER_LINKS = {
+        VIP: "https://www.uptoplay.net/runapk/create-androidapkxx.php",
+        KVIP: "https://www.myandroid.org/run/start.php",
+        SVIP: "https://wasmdroid.dev/",
+        XVIP: "https://ai.studio/apps/0b0de225-f24e-4002-9c3d-805b5586fcba?fullscreenApplet=true"
+    };
+
+    const TIER_CONFIGS = {
+        VIP: {
+            specs: [
+                { icon: "cpu", label: "8 core cpu" },
+                { icon: "smartphone", label: "Android 12" },
+                { icon: "memory-stick", label: "4G RAM" },
+                { icon: "hard-drive", label: "45G ROM" },
+                { icon: "layers", label: "64 BIT" }
+            ],
+            osList: ["12.0", "15.0", "10.0", "8.1"],
+            defaultOs: "12.0",
+            servers: [
+                { name: "Hồng Kông", ping: "90 ms" },
+                { name: "Taiwan", ping: "99 ms" },
+                { name: "United States", ping: "90 ms" },
+                { name: "Brazil", ping: "92 ms" },
+                { name: "Ấn Độ", ping: "92 ms" },
+                { name: "Singapore2", ping: "97 ms" }
+            ],
+            plans: [
+                { id: "v7", days: "7 ngày", badge: "Ưu đãi đặc biệt: 2 tuần đầu tiên!", price: "₫30000", oldPrice: "₫58888.88", perDay: "=4285.71/ngày", note: "Tự động gia hạn từ tuần thứ 3 với giá 35.000 đ/tuần, có thể hủy bất kỳ lúc nào." },
+                { id: "v30p", days: "30 ngày", badge: "Ưu đãi tháng đầu tiên!", price: "₫92000", oldPrice: "₫168333.32", perDay: "=3066.67/ngày", note: "" },
+                { id: "v3", days: "3 ngày", badge: "", price: "₫19000", oldPrice: "₫27000", perDay: "=6333.33/ngày", note: "" },
+                { id: "v7n", days: "7 ngày", badge: "", price: "₫36000", oldPrice: "₫60000", perDay: "=5142.86/ngày", note: "" },
+                { id: "v30", days: "30 ngày", badge: "", price: "₫109000", oldPrice: "₫168000", perDay: "=3633.33/ngày", note: "" },
+                { id: "v90", days: "90 ngày", badge: "", price: "₫300000", oldPrice: "₫620000", perDay: "=3333.33/ngày", note: "" }
+            ]
+        },
+        KVIP: {
+            specs: [
+                { icon: "cpu", label: "8 core cpu" },
+                { icon: "smartphone", label: "Android 10" },
+                { icon: "memory-stick", label: "6G RAM" },
+                { icon: "hard-drive", label: "60G ROM" },
+                { icon: "zap", label: "Qualcomm" }
+            ],
+            osList: ["10.0", "12.0", "15.0"],
+            defaultOs: "10.0",
+            servers: [
+                { name: "Brazil", ping: "87 ms" },
+                { name: "Hồng Kông", ping: "90 ms" },
+                { name: "Taiwan", ping: "90 ms" },
+                { name: "United States", ping: "92 ms" }
+            ],
+            plans: [
+                { id: "k30", days: "30 ngày", badge: "Phổ biến nhất", price: "₫184000", oldPrice: "₫362973.96", perDay: "=6133.33/ngày", note: "" },
+                { id: "k7", days: "7 ngày", badge: "", price: "₫61500", oldPrice: "₫108684.18", perDay: "=8785.71/ngày", note: "" },
+                { id: "k90", days: "90 ngày", badge: "", price: "₫518000", oldPrice: "₫703454", perDay: "=5755.56/ngày", note: "" }
+            ]
+        },
+        SVIP: {
+            specs: [
+                { icon: "cpu", label: "8 core cpu" },
+                { icon: "smartphone", label: "Android 15" },
+                { icon: "memory-stick", label: "12G RAM" },
+                { icon: "hard-drive", label: "96G ROM" },
+                { icon: "zap", label: "Qualcomm" }
+            ],
+            osList: ["15.0", "12.0", "10.0", "8.1"],
+            defaultOs: "15.0",
+            servers: [
+                { name: "Thailand", ping: "90 ms" },
+                { name: "Brazil", ping: "92 ms" },
+                { name: "Ấn Độ", ping: "92 ms" },
+                { name: "Singapore2", ping: "97 ms" }
+            ],
+            plans: [
+                { id: "s30", days: "30 ngày", badge: "Hiệu năng đỉnh cao", price: "₫225000", oldPrice: "₫415973", perDay: "=7500.00/ngày", note: "Quản lý Tự động Gia hạn" },
+                { id: "s7", days: "7 ngày", badge: "", price: "₫75000", oldPrice: "₫163743.99", perDay: "=10714.29/ngày", note: "Quản lý Tự động Gia hạn" },
+                { id: "s90", days: "90 ngày", badge: "", price: "₫650000", oldPrice: "₫781645", perDay: "=7222.22/ngày", note: "Quản lý Tự động Gia hạn" }
+            ]
+        },
+        XVIP: {
+            specs: [
+                { icon: "cpu", label: "8 core cpu" },
+                { icon: "smartphone", label: "Android 12" },
+                { icon: "memory-stick", label: "16G RAM" },
+                { icon: "hard-drive", label: "192G ROM" },
+                { icon: "zap", label: "Qualcomm" }
+            ],
+            osList: ["12.0", "10.0"],
+            defaultOs: "12.0",
+            servers: [
+                { name: "Brazil", ping: "87 ms" },
+                { name: "Hồng Kông", ping: "90 ms" },
+                { name: "Taiwan", ping: "90 ms" },
+                { name: "United States", ping: "92 ms" },
+                { name: "Ấn Độ", ping: "92 ms" },
+                { name: "Singapore2", ping: "97 ms" }
+            ],
+            plans: [
+                { id: "x30", days: "30 ngày", badge: "Cấu hình tối thượng", price: "₫529000", oldPrice: "₫790000", perDay: "=17633.33/ngày", note: "" },
+                { id: "x7", days: "7 ngày", badge: "", price: "₫175000", oldPrice: "₫288899", perDay: "=25000.00/ngày", note: "" }
+            ]
+        }
+    };
+
+    // ==================== TRẠNG THÁI ỨNG DỤNG ====================
+    let state = {
+        activeTab: 'cloud',
+        selectedTier: 'VIP',
+        selectedOs: '12.0',
+        selectedServer: 'Hồng Kông',
+        selectedPlanIndex: 0,
+        layoutMode: 'auto', // auto, grid1, grid2, grid3, list
+        deviceFilter: 'ALL',
+        purchasedDevices: []
+    };
+
+    // ==================== KHỞI TẠO ====================
+    window.addEventListener('DOMContentLoaded', () => {
+        lucide.createIcons();
+        renderBuyOptions();
+    });
+
+    // ==================== CHUYỂN TAB DƯỚI ĐÁY ====================
+    function switchTab(tabName) {
+        state.activeTab = tabName;
+        const tabs = ['cloud', 'rewards', 'news', 'account'];
+        tabs.forEach(t => {
+            const el = document.getElementById(`tab-${t}`);
+            const nav = document.getElementById(`nav-${t}`);
+            if (t === tabName) {
+                el.classList.remove('hidden');
+                el.classList.add('flex');
+                nav.classList.remove('text-gray-400');
+                nav.classList.add('text-[#1677ff]');
+            } else {
+                el.classList.add('hidden');
+                el.classList.remove('flex');
+                nav.classList.add('text-gray-400');
+                nav.classList.remove('text-[#1677ff]');
+            }
+        });
+        closeAllDropdowns();
+    }
+
+    // ==================== TOAST THÔNG BÁO ====================
+    let toastTimer = null;
+    function showToast(msg) {
+        const box = document.getElementById('toastBox');
+        box.textContent = msg;
+        box.classList.remove('hidden', 'toast-show');
+        void box.offsetWidth; // trigger reflow
+        box.classList.add('toast-show');
+
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+            box.classList.add('hidden');
+        }, 2300);
+    }
+
+    function copyUserId() {
+        const tempInput = document.createElement('input');
+        tempInput.value = '23216544';
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        showToast('Đã sao chép ID: 23216544');
+    }
+
+    // ==================== BỘ LỌC & CHẾ ĐỘ HIỂN THỊ MÁY ====================
+    function toggleFilterDropdown(id) {
+        const target = document.getElementById(id);
+        const isHidden = target.classList.contains('hidden');
+        closeAllDropdowns();
+        if (isHidden) target.classList.remove('hidden');
+    }
+
+    function closeAllDropdowns() {
+        document.getElementById('deviceFilter').classList.add('hidden');
+        document.getElementById('layoutFilter').classList.add('hidden');
+    }
+
+    function selectDeviceFilter(label, type) {
+        state.deviceFilter = type;
+        document.getElementById('deviceFilterLabel').textContent = label;
+        closeAllDropdowns();
+        renderDevices();
+    }
+
+    function setLayoutMode(mode, label) {
+        state.layoutMode = mode;
+        document.getElementById('layoutFilterLabel').textContent = label;
+        closeAllDropdowns();
+        renderDevices();
+        showToast(`Đã chuyển sang: ${label}`);
+    }
+
+    function refreshDevices() {
+        showToast('Đang làm mới trạng thái máy chủ...');
+        renderDevices();
+    }
+
+    // ==================== MODAL MUA ĐIỆN THOẠI ĐÁM MÂY ====================
+    function openBuyModal() {
+        document.getElementById('buyModal').classList.add('active');
+        renderBuyOptions();
+    }
+
+    function closeBuyModal() {
+        document.getElementById('buyModal').classList.remove('active');
+        document.getElementById('supportTooltip').classList.add('hidden');
+    }
+
+    function toggleSupportTooltip() {
+        document.getElementById('supportTooltip').classList.toggle('hidden');
+    }
+
+    function selectTier(tier) {
+        state.selectedTier = tier;
+        const cfg = TIER_CONFIGS[tier];
+        state.selectedOs = cfg.defaultOs;
+        state.selectedServer = cfg.servers[0].name;
+        state.selectedPlanIndex = 0;
+
+        // Update Tab UI
+        ['VIP', 'KVIP', 'SVIP', 'XVIP'].forEach(t => {
+            const btn = document.getElementById(`tier-${t}`);
+            if (t === tier) {
+                btn.className = "tier-btn py-2 rounded-lg text-xs font-extrabold bg-white text-[#1677ff] shadow-xs transition";
+            } else {
+                btn.className = "tier-btn py-2 rounded-lg text-xs font-bold text-gray-500 transition";
+            }
+        });
+
+        renderBuyOptions();
+    }
+
+    function renderBuyOptions() {
+        const cfg = TIER_CONFIGS[state.selectedTier];
+
+        // 1. Specs
+        const specsRow = document.getElementById('specsRow');
+        specsRow.innerHTML = cfg.specs.map(s => `
+            <div class="flex flex-col items-center gap-1">
+                <div class="w-7 h-7 rounded-lg bg-blue-50 text-[#1677ff] flex items-center justify-center">
+                    <i data-lucide="${s.icon}" class="w-3.5 h-3.5"></i>
+                </div>
+                <span class="text-[10px] font-medium text-gray-600 leading-tight">${s.label}</span>
+            </div>
+        `).join('');
+
+        // 2. OS Options
+        const osContainer = document.getElementById('osOptions');
+        osContainer.innerHTML = cfg.osList.map(os => {
+            const active = os === state.selectedOs;
+            return `
+                <button onclick="selectOs('${os}')" class="py-2 rounded-xl text-xs font-bold border transition ${active ? 'border-[#1677ff] bg-blue-50/70 text-[#1677ff]' : 'border-gray-200 bg-gray-50/50 text-gray-700'}">
+                    ${os}
+                </button>
+            `;
+        }).join('');
+
+        // 3. Server Options
+        const serverContainer = document.getElementById('serverOptions');
+        serverContainer.innerHTML = cfg.servers.map(srv => {
+            const active = srv.name === state.selectedServer;
+            return `
+                <button onclick="selectServer('${srv.name}')" class="relative pt-3 pb-2 px-1 rounded-xl text-[11px] font-semibold border transition text-center truncate ${active ? 'border-[#1677ff] bg-blue-50/70 text-[#1677ff]' : 'border-gray-200 bg-white text-gray-700'}">
+                    <span class="absolute -top-2 left-1/2 -translate-x-1/2 bg-[#e6f7ed] text-[#16a34a] text-[9px] font-bold px-1.5 py-0.2 rounded-full whitespace-nowrap">
+                        ${srv.ping}
+                    </span>
+                    ${srv.name}
+                </button>
+            `;
+        }).join('');
+
+        // 4. Duration Plans
+        const durationContainer = document.getElementById('durationOptions');
+        durationContainer.innerHTML = cfg.plans.map((plan, idx) => {
+            const selected = idx === state.selectedPlanIndex;
+            return `
+                <div onclick="selectPlan(${idx})" class="plan-card ${selected ? 'selected' : ''} rounded-2xl p-3.5 cursor-pointer relative overflow-hidden">
+                    ${plan.badge ? `<div class="inline-block bg-gradient-to-r from-[#ff7a18] to-[#ff9a3c] text-white text-[10px] font-bold px-2.5 py-0.5 rounded-br-xl rounded-tl-xl -ml-3.5 -mt-3.5 mb-2">${plan.badge}</div>` : ''}
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="text-sm font-bold text-gray-900">${plan.days}</div>
+                            <div class="text-[11px] text-gray-400 mt-0.5">Chỉ ${plan.perDay.replace('=', '')}</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-base font-extrabold text-[#ff6a00]">${plan.price}</div>
+                            <div class="flex items-center gap-1 justify-end mt-0.5">
+                                <span class="text-[10px] text-gray-400 line-through">${plan.oldPrice}</span>
+                                <span class="text-[10px] bg-orange-50 text-[#ff6a00] px-1.5 py-0.5 rounded font-medium">${plan.perDay}</span>
+                            </div>
+                        </div>
+                    </div>
+                    ${plan.note ? `<p class="text-[10px] text-gray-400 mt-2 pt-2 border-t border-gray-100 leading-relaxed">${plan.note}</p>` : ''}
+                </div>
+            `;
+        }).join('');
+
+        // Update bottom checkout price
+        const currentPlan = cfg.plans[state.selectedPlanIndex];
+        document.getElementById('checkoutPrice').textContent = currentPlan.price;
+
+        lucide.createIcons();
+    }
+
+    function selectOs(os) {
+        state.selectedOs = os;
+        renderBuyOptions();
+    }
+
+    function selectServer(srvName) {
+        state.selectedServer = srvName;
+        renderBuyOptions();
+    }
+
+    function selectPlan(idx) {
+        state.selectedPlanIndex = idx;
+        renderBuyOptions();
+    }
+
+    // ==================== QUY TRÌNH XÁC NHẬN & HOÀN TẤT MUA MÁY ====================
+    function confirmPurchase() {
+        const cfg = TIER_CONFIGS[state.selectedTier];
+        const plan = cfg.plans[state.selectedPlanIndex];
+        const srv = cfg.servers.find(s => s.name === state.selectedServer);
+
+        document.getElementById('summaryTier').textContent = `${state.selectedTier} - Android ${state.selectedOs}`;
+        document.getElementById('summaryServer').textContent = `${srv.name} (${srv.ping})`;
+        document.getElementById('summaryDuration').textContent = plan.days;
+        document.getElementById('summaryPrice').textContent = plan.price;
+
+        document.getElementById('confirmPurchaseSheet').classList.remove('hidden');
+    }
+
+    function closeConfirmSheet() {
+        document.getElementById('confirmPurchaseSheet').classList.add('hidden');
+    }
+
+    function completeCloudPurchase() {
+        const cfg = TIER_CONFIGS[state.selectedTier];
+        const plan = cfg.plans[state.selectedPlanIndex];
+        const srv = cfg.servers.find(s => s.name === state.selectedServer);
+
+        const newDevice = {
+            id: 'CP-' + Math.floor(100000 + Math.random() * 900000),
+            tier: state.selectedTier,
+            os: state.selectedOs,
+            server: srv.name,
+            ping: srv.ping,
+            days: plan.days,
+            price: plan.price,
+            targetUrl: TIER_LINKS[state.selectedTier],
+            createdAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+        };
+
+        state.purchasedDevices.unshift(newDevice);
+        
+
+        // Update order badge in Account tab
+        const badge = document.getElementById('orderBadge');
+        badge.textContent = state.purchasedDevices.length;
+        badge.classList.remove('hidden');
+
+        closeConfirmSheet();
+        closeBuyModal();
+        switchTab('cloud');
+        renderDevices();
+
+        showToast(`🎉 Mua thành công gói ${newDevice.tier}! Chạm vào màn hình máy để kết nối.`);
+    }
+
+    // ==================== HIỂN THỊ DANH SÁCH CLOUD PHONE ĐÃ MUA ====================
+    function renderDevices() {
+        const emptyState = document.getElementById('emptyCloudState');
+        const listContainer = document.getElementById('deviceListContainer');
+
+        let devices = state.purchasedDevices;
+        if (state.deviceFilter !== 'ALL') {
+            devices = devices.filter(d => d.tier === state.deviceFilter);
+        }
+
+        if (devices.length === 0) {
+            emptyState.classList.remove('hidden');
+            listContainer.classList.add('hidden');
+            return;
+        }
+
+        emptyState.classList.add('hidden');
+        listContainer.classList.remove('hidden');
+
+        // Apply layout mode
+        if (state.layoutMode === 'grid2') {
+            listContainer.className = "grid grid-cols-2 gap-2.5 pb-16";
+        } else if (state.layoutMode === 'grid3') {
+            listContainer.className = "grid grid-cols-3 gap-2 pb-16";
+        } else {
+            listContainer.className = "grid grid-cols-1 gap-3.5 pb-16";
+        }
+
+        listContainer.innerHTML = devices.map(dev => {
+            const tierColor = dev.tier === 'VIP' ? 'bg-blue-600' :
+                              dev.tier === 'KVIP' ? 'bg-amber-500' :
+                              (dev.tier === 'SVIP' || dev.tier === 'sxvip') ? 'bg-purple-600' : 'bg-rose-600';
+
+            if (state.layoutMode === 'list') {
+                // Dạng danh sách ngang
+                return `
+                    <div onclick="launchCloudDevice('${dev.id}')" class="bg-white rounded-2xl p-3 shadow-sm border border-gray-100 flex items-center gap-3 cursor-pointer active:scale-98 transition">
+                        <div class="w-16 h-24 rounded-xl overflow-hidden bg-gray-900 relative shrink-0 border border-gray-200">
+                            <img src="${DEVICE_PREVIEW_IMG}" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" class="w-full h-full object-cover" alt="Cloud Phone Screen">
+                            <div class="hidden w-full h-full bg-gradient-to-b from-slate-800 to-slate-950 flex flex-col items-center justify-center text-white p-1 text-center">
+                                <i data-lucide="smartphone" class="w-5 h-5 text-blue-400 mb-1"></i>
+                                <span class="text-[8px] font-bold">Android ${dev.os}</span>
+                            </div>
+                            <span class="absolute top-1 left-1 w-2 h-2 rounded-full bg-green-500 live-dot"></span>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-1.5 mb-1">
+                                <span class="${tierColor} text-white text-[10px] font-extrabold px-2 py-0.5 rounded-md">${dev.tier}</span>
+                                <span class="text-xs font-bold text-gray-800 truncate">${dev.id}</span>
+                            </div>
+                            <div class="text-[11px] text-gray-500">Server: ${dev.server} • Android ${dev.os}</div>
+                            <div class="text-[11px] text-emerald-600 font-semibold mt-1">● Đang chạy (${dev.days})</div>
+                        </div>
+                        <button class="bg-[#1677ff] text-white text-xs font-bold px-3.5 py-2 rounded-full shrink-0">
+                            Vô máy
+                        </button>
+                    </div>
+                `;
+            }
+
+            // Dạng thẻ màn hình máy (1 cột / 2 cột / 3 cột / Tự động)
+            const aspectClass = state.layoutMode === 'grid3' ? 'h-36' : (state.layoutMode === 'grid2' ? 'h-52' : 'h-72');
+
+            return `
+                <div class="bg-white rounded-3xl p-3 shadow-sm border border-gray-100 flex flex-col">
+                    <!-- Top Device Bar -->
+                    <div class="flex items-center justify-between mb-2 px-1">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="${tierColor} text-white text-[10px] font-extrabold px-2 py-0.5 rounded-md shrink-0">${dev.tier}</span>
+                            <span class="text-xs font-bold text-gray-800 truncate">${dev.id}</span>
+                        </div>
+                        <span class="text-[10px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full flex items-center gap-1 shrink-0">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 live-dot"></span>
+                            ${dev.ping}
+                        </span>
+                    </div>
+
+                    <!-- Live Device Screen Preview (Clickable to enter machine) -->
+                    <div onclick="launchCloudDevice('${dev.id}')" class="relative w-full ${aspectClass} rounded-2xl overflow-hidden bg-slate-900 cursor-pointer group border border-gray-200">
+                        <!-- Google Drive Image Preview -->
+                        <img src="${DEVICE_PREVIEW_IMG}"
+                             onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                             class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                             alt="Cloud Phone Preview">
+
+                        <!-- Fallback Google Drive Iframe + Android Overlay if direct image blocked -->
+                        <div class="hidden w-full h-full relative bg-slate-900">
+                            <iframe src="${DEVICE_PREVIEW_DRIVE_EMBED}" class="w-full h-full border-0 pointer-events-none scale-110"></iframe>
+                        </div>
+
+                        <!-- Interactive Play Overlay -->
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent flex flex-col justify-between p-3">
+                            <div class="flex justify-between items-center">
+                                <span class="bg-black/50 backdrop-blur-xs text-white text-[10px] px-2 py-0.5 rounded-full">
+                                    ${dev.server} • Android ${dev.os}
+                                </span>
+                            </div>
+
+                            <div class="flex flex-col items-center justify-center my-auto">
+                                <div class="w-12 h-12 rounded-full bg-[#1677ff]/90 text-white flex items-center justify-center shadow-lg shadow-blue-500/40 group-hover:scale-110 transition">
+                                    <i data-lucide="play" class="w-5 h-5 fill-white ml-0.5"></i>
+                                </div>
+                                <span class="mt-2 bg-black/60 backdrop-blur-xs text-white text-[11px] font-bold px-3 py-1 rounded-full">
+                                    Chạm để vô máy ${dev.tier}
+                                </span>
+                            </div>
+
+                            <div class="flex items-center justify-between text-[10px] text-gray-200">
+                                <span>Hạn: ${dev.days}</span>
+                                <span class="text-sky-300 font-semibold">Sẵn sàng 24/7</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Quick Controls -->
+                    <div class="flex items-center justify-between mt-2.5 pt-2 border-t border-gray-100 px-1">
+                        <button onclick="launchCloudDevice('${dev.id}')" class="text-xs font-bold text-[#1677ff] flex items-center gap-1 active:scale-95">
+                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                            <span>Mở điều khiển</span>
+                        </button>
+                        <div class="flex items-center gap-2 text-gray-400">
+                            <button onclick="showToast('Khởi động lại thiết bị: Coming soon')" class="p-1 hover:text-gray-700">
+                                <i data-lucide="power" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="showToast('Cài đặt thiết bị: Coming soon')" class="p-1 hover:text-gray-700">
+                                <i data-lucide="more-horizontal" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        lucide.createIcons();
+    }
+
+    // ==================== VÔ MÁY CLOUD PHONE THEO LINK GÓI ====================
+    function launchCloudDevice(deviceId) {
+        const dev = state.purchasedDevices.find(d => d.id === deviceId);
+        if (!dev) return;
+
+        showToast(`Đang kết nối tới máy ${dev.tier}...`);
+        setTimeout(() => {
+            window.open(dev.targetUrl, '_blank', 'noopener,noreferrer');
+        }, 350);
+    }
+
+    // ==================== ĐƠN HÀNG MODAL ====================
+    function openOrdersModal() {
+        const modal = document.getElementById('ordersModal');
+        const list = document.getElementById('ordersList');
+        modal.classList.add('active');
+
+        if (state.purchasedDevices.length === 0) {
+            list.innerHTML = `
+                <div class="flex flex-col items-center justify-center h-64 text-center text-gray-400">
+                    <i data-lucide="package-open" class="w-12 h-12 mb-2 text-gray-300"></i>
+                    <p class="text-xs">Chưa có đơn hàng nào</p>
+                </div>
+            `;
+        } else {
+            list.innerHTML = state.purchasedDevices.map(dev => `
+                <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-gray-100 flex items-center justify-between">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="bg-blue-50 text-[#1677ff] text-[10px] font-extrabold px-2 py-0.5 rounded">${dev.tier}</span>
+                            <span class="text-xs font-bold text-gray-800">${dev.id}</span>
+                        </div>
+                        <div class="text-[11px] text-gray-500 mt-1">${dev.server} • ${dev.days} • Lúc ${dev.createdAt}</div>
+                        <div class="text-xs font-bold text-[#ff6a00] mt-1">${dev.price}</div>
+                    </div>
+                    <button onclick="closeOrdersModal(); launchCloudDevice('${dev.id}')" class="bg-[#1677ff] text-white text-xs font-semibold px-3.5 py-2 rounded-full">
+                        Vô máy
+                    </button>
+                </div>
+            `).join('');
+        }
+        lucide.createIcons();
+    }
+
+    function closeOrdersModal() {
+        document.getElementById('ordersModal').classList.remove('active');
+    }
+
+    // ==================== KIỂM TRA MẠNG (checkping.io) ====================
+    function openPingModal() {
+        document.getElementById('pingModal').classList.add('active');
+        const now = new Date();
+        document.getElementById('pingTimestamp').textContent = now.toISOString().replace('T', ' ').substring(0, 23);
+        runPingTest();
+    }
+
+    function closePingModal() {
+        document.getElementById('pingModal').classList.remove('active');
+    }
+
+    function toggleCheckpingIframe() {
+        const wrap = document.getElementById('checkpingFrameWrap');
+        wrap.classList.toggle('hidden');
+    }
+
+    let pingInterval = null;
+    function runPingTest() {
+        clearInterval(pingInterval);
+        const logs = document.getElementById('pingLogs');
+        const btn = document.getElementById('startPingBtn');
+        btn.disabled = true;
+        btn.textContent = "Đang tiến hành kiểm tra tới checkping.io...";
+        btn.classList.add('opacity-70');
+
+        logs.innerHTML = `<div class="text-[#1677ff] font-semibold">Đang kiểm tra Ping tới checkping.io...</div>`;
+
+        const steps = [
+            { label: "Kết nối bằng test Ping1 (checkping.io)", values: ["42.180ms", "41.920ms", "43.010ms"] },
+            { label: "Kết nối bằng test Ping2 (Hồng Kông)", values: ["88.380ms", "90.120ms", "89.450ms"] },
+            { label: "Kết nối bằng test Ping3 (Singapore)", values: ["74.886ms", "76.110ms", "75.320ms"] },
+            { label: "Kết nối bằng test Ping4 (Thailand)", values: ["84.763ms", "85.102ms", "84.990ms"] },
+            { label: "Kết nối bằng test Ping5 (VIP Node)", values: ["62.681ms", "61.940ms", "63.115ms"] }
+        ];
+
+        let i = 0;
+        pingInterval = setInterval(() => {
+            if (i < steps.length) {
+                const s = steps[i];
+                const row = document.createElement('div');
+                row.className = "flex items-start justify-between py-1.5 border-b border-gray-50";
+                row.innerHTML = `
+                    <span class="text-gray-700 font-medium">${s.label} -</span>
+                    <div class="text-right font-mono text-[11px] text-[#16a34a] font-semibold leading-tight">
+                        <div>${s.values[0]}</div>
+                        <div>${s.values[1]}</div>
+                        <div>${s.values[2]}</div>
+                    </div>
+                `;
+                logs.appendChild(row);
+                i++;
+            } else {
+                clearInterval(pingInterval);
+                const done = document.createElement('div');
+                done.className = "pt-2 text-center font-bold text-[#16a34a]";
+                done.textContent = "✓ Hoàn thành kiểm tra Ping (checkping.io)";
+                logs.appendChild(done);
+
+                btn.disabled = false;
+                btn.textContent = "Kiểm tra lại (checkping.io)";
+                btn.classList.remove('opacity-70');
+            }
+        }, 420);
+    }
+
+    const REDEEM_CODES = {
+      Samsung: ['samsung_Kupi940281_7D_BETA_ALLLOC','samsung_Kupi375914_7D_BETA_ALLLOC','samsung_Kupi618049_7D_BETA_ALLLOC'],
+      iPhone: ['iphone_Kupi824750_7D_BETA_ALLLOC','iphone_Kupi193608_7D_BETA_ALLLOC','iphone_Kupi507432_7D_BETA_ALLLOC']
+    };
+    function openFeature(title, html){document.getElementById('featureTitle').textContent=title;document.getElementById('featureBody').innerHTML=html;document.getElementById('featureModal').classList.remove('hidden');}
+    function closeFeatureModal(){document.getElementById('featureModal').classList.add('hidden');}
+    function openRedeem(){if(!state.purchasedDevices.length){showToast('Bạn cần mua máy cloud trước khi đổi code');return;}openFeature('Đổi code lấy máy', `<p class="text-xs text-gray-500">Chọn nền tảng, sau đó hệ thống chọn ngẫu nhiên một mã trải nghiệm.</p><div class="grid grid-cols-2 gap-3"><button class="rounded-xl bg-blue-50 p-4 text-blue-700 font-bold" onclick="showCodePage('Samsung')">Samsung · Trang 1</button><button class="rounded-xl bg-gray-100 p-4 font-bold" onclick="showCodePage('iPhone')">iPhone · Trang 2</button></div>`);}
+    function showCodePage(os){let codes=REDEEM_CODES[os];let code=codes[Math.floor(Math.random()*codes.length)];openFeature('Đổi code '+os, `<div class="rounded-2xl bg-slate-50 p-4"><div class="font-bold text-sm">Mã được chọn ngẫu nhiên</div><code class="block break-all text-xs text-blue-700 mt-2">${code}</code></div><button class="w-full rounded-full bg-blue-600 text-white py-3 font-bold mt-2" onclick="claimCode('${os}','${code}')">Đổi lấy máy</button><button class="w-full rounded-full bg-gray-100 py-3 text-sm" onclick="openRedeem()">Quay lại chọn trang</button>`);}
+    function claimCode(os,code){const target=os==='Samsung'?'https://developer.samsung.com/remotetestlab/devices/126/Galaxy-Z#1045':'https://appetize.io/demo';const device={id:'SXVIP-'+Math.floor(100000+Math.random()*900000),tier:'sxvip',os:os==='Samsung'?'Samsung':'iPhone / Android',server:'Cloud',ping:'—',days:'7 ngày',price:'Đổi code',targetUrl:target,createdAt:new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})};state.purchasedDevices.unshift(device);document.getElementById('orderBadge').textContent=state.purchasedDevices.length;document.getElementById('orderBadge').classList.remove('hidden');closeFeatureModal();renderDevices();showToast('Đổi code thành công — máy sxvip đã thêm vào Cloud của bạn');}
+    function dailyCheckin(){const today=new Date().toISOString().slice(0,10);if(localStorage.getItem('cloudCheckin')===today){showToast('Bạn đã điểm danh hôm nay rồi');return;}localStorage.setItem('cloudCheckin',today);localStorage.setItem('cloudDiamonds','999999');document.getElementById('diamondBalance').textContent='999999';document.getElementById('checkinBtn').textContent='Đã điểm danh hôm nay';showToast('Điểm danh thành công! +999999 kim cương (trải nghiệm)');}
+    function openAuth(){openFeature('Đăng nhập / Đăng ký', `<div class="space-y-3"><div class="grid grid-cols-2 gap-2"><button id="loginTab" class="rounded-xl bg-blue-600 text-white py-2" onclick="authMode('login')">Đăng nhập</button><button id="registerTab" class="rounded-xl bg-gray-100 py-2" onclick="authMode('register')">Đăng ký</button></div><input id="authName" class="w-full border rounded-xl px-4 py-3 text-sm" placeholder="Tên tài khoản"/><input class="w-full border rounded-xl px-4 py-3 text-sm" type="password" placeholder="Mật khẩu"/><button class="w-full rounded-full bg-blue-600 text-white py-3 font-bold" onclick="submitAuth()">Tiếp tục</button><p class="text-[10px] text-gray-400">Bản giao diện demo: tài khoản chỉ lưu cục bộ trên thiết bị, chưa có xác thực máy chủ.</p></div>`);window.authMode=mode=>{window.currentAuthMode=mode;document.getElementById('loginTab').className='rounded-xl '+(mode==='login'?'bg-blue-600 text-white':'bg-gray-100')+' py-2';document.getElementById('registerTab').className='rounded-xl '+(mode==='register'?'bg-blue-600 text-white':'bg-gray-100')+' py-2';};window.currentAuthMode='login';}
+    function submitAuth(){const name=document.getElementById('authName').value.trim();if(!name){showToast('Vui lòng nhập tên tài khoản');return;}localStorage.setItem('cloudUser',name);closeFeatureModal();showToast((window.currentAuthMode==='register'?'Đăng ký':'Đăng nhập')+' thành công (demo)');}
+    window.addEventListener('DOMContentLoaded',()=>{const saved=localStorage.getItem('cloudDiamonds');if(saved)document.getElementById('diamondBalance').textContent=saved;const today=new Date().toISOString().slice(0,10);if(localStorage.getItem('cloudCheckin')===today)document.getElementById('checkinBtn').textContent='Đã điểm danh hôm nay';});
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6b6c9b4680ba976',t:'MTc5NzUxOTUyNw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6b6c9b4680ba976',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
